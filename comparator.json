@@ -1,0 +1,13 @@
+{
+  "challenge_module": "BMSChallenge",
+  "solution_module": "BMSProofs",
+  "theorem_names": [
+    "BMS.eqCost_ret",
+    "BMS.eqCost_time"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
