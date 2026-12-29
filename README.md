@@ -30,7 +30,3 @@ lake comparator --paranoid
 ```
 
 学習用の初期状態では両方の解答が `sorry` なので、comparator の検査に合格しない。許可公理に `sorryAx` を加えない。段階が進んだら課題と解答を章ごとに分割し、証明済みの範囲を独立に検査できるようにする。
-
-## 確認範囲
-
-CSLib [v4.37.1 の TimeM](https://github.com/leanprover/cslib/blob/v4.37.1/Cslib/Algorithms/Lean/TimeM.lean) を参考にしたひな形。作成環境に Lean / Lake がなく、ビルド・実行・comparator は未確認。依存を解決する前の構成なのでマニフェストは含まない。探索本体や前処理は後の段階で追加する。
