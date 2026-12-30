@@ -3,7 +3,14 @@
   "solution_module": "BMSProofs",
   "theorem_names": [
     "BMS.eqCost_ret",
-    "BMS.eqCost_time"
+    "BMS.eqCost_time",
+    "BMS.SearchSpec.unique",
+    "BMS.SearchInv.zero",
+    "BMS.SearchInv.step",
+    "BMS.matchLeft_correct",
+    "BMS.naive_correct",
+    "BMS.naive_empty",
+    "BMS.naive_tooLong"
   ],
   "permitted_axioms": [
     "propext",
