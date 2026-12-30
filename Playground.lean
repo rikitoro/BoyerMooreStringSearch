@@ -7,10 +7,31 @@ open BMS
 #check TimeM.ret_bind
 #check TimeM.time_bind
 
-#eval eqCost 'A' 'A'
-#eval eqCost 'A' 'B'
+private def observe {α : Type} (x : TimeM Nat α) : α × Nat :=
+  (x.ret, x.time)
 
-#guard (eqCost 'A' 'A').ret == true
-#guard (eqCost 'A' 'B').ret == false
-#guard (eqCost 'A' 'A').time == 1
-#guard (eqCost 'A' 'B').time == 1
+-- Step 1
+#eval observe (eqCost 'A' 'A')
+#eval observe (eqCost 'A' 'B')
+#guard observe (eqCost 'A' 'A') == (true, 1)
+#guard observe (eqCost 'A' 'B') == (false, 1)
+
+-- Step 2
+private def runNaive (t p : String) : Option Nat × Nat :=
+  observe <| naiveSearch t.toList.toArray p.toList.toArray
+
+#guard observe (matchLeft #['A', 'A', 'B'] #['A', 'B'] 0) == (false, 2)
+#guard observe (matchLeft #['A', 'A', 'B'] #['A', 'B'] 1) == (true, 2)
+#guard runNaive "AAB" "AB" == (some 1, 4)
+
+#eval runNaive "HERE IS A SIMPLE EXAMPLE" "EXAMPLE"
+#guard runNaive "HERE IS A SIMPLE EXAMPLE" "EXAMPLE" == (some 17, 27)
+#guard runNaive "AAAAAAAAAAAAAAAAAAAA" "BAAAA" == (none, 16)
+#guard runNaive "AAAAAAAAAAAAAAAAAAAA" "AAAAB" == (none, 80)
+#guard runNaive "TEXTAABBABAB" "ABAB" == (some 8, 15)
+#guard runNaive "AAAAA" "AAA" == (some 0, 3)
+#guard runNaive "AB" "ABC" == (none, 0)
+#guard runNaive "ABC" "" == (some 0, 0)
+#guard runNaive "" "" == (some 0, 0)
+#guard runNaive "" "A" == (none, 0)
+#guard runNaive "あ🍵仙台🍵仙台" "🍵仙台" == (some 1, 4)
