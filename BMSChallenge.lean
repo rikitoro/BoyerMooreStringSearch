@@ -12,4 +12,40 @@ theorem eqCost_time (a b : Char) :
   sorry
 
 
+/-- 探索結果は一意 -/
+theorem SearchSpec.unique {T P : Array Char} {r₁ r₂ : Option Nat}
+  (h₁ : SearchSpec T P r₁) (h₂ : SearchSpec T P r₂) :
+  r₁ = r₂ := by
+  sorry
+
+/-- 位置 0 より前で一致しない(位置がない) -/
+theorem SearchInv.zero (T P : Array Char) : SearchInv T P 0 := by
+  sorry
+
+/-- 位置 s で失敗したら s + 1 より前に一致はない -/
+theorem SearchInv.step {T P : Array Char} {s : Nat}
+  (inv : SearchInv T P s) (miss : ¬ MatchesAt T P s) :
+  SearchInv T P (s + 1) := by
+  sorry
+
+/-- 1か所の照合が成功することと、その位置での完全一致は同値 -/
+theorem matchLeft_correct (T P : Array Char) (s : Nat) :
+  (matchLeft T P s).ret = true ↔ MatchesAt T P s := by
+  sorry
+
+/-- 素朴探索は最左の一致位置を返し、一致位置がなければ none を返す -/
+theorem naive_correct (T P : Array Char) :
+  SearchSpec T P (naiveSearch T P).ret := by
+  sorry
+
+/-- 空のパターンは位置 0 で直ちに成功する。比較回数は 0 (pure) -/
+theorem naive_empty (T : Array Char) :
+  naiveSearch T #[] = pure (some 0) := by
+  sorry
+
+/-- パターンが本文よりも長い場合は一致せず、比較回数は 0 -/
+theorem naive_tooLong (T P : Array Char) (h : T.size < P.size) :
+  naiveSearch T P = pure none := by
+  sorry
+
 end BMS
