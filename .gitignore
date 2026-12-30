@@ -1,1 +1,4 @@
 /.lake
+/.beam/
+/BeamPractice.lean
+__pycache__/
