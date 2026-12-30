@@ -6,11 +6,11 @@ namespace BMS
 
 theorem eqCost_ret (a b : Char) :
   (eqCost a b).ret = true ↔ a = b := by
-  sorry
+  simp [eqCost]
 
 theorem eqCost_time (a b : Char) :
   (eqCost a b).time = 1 := by
-  sorry
+  simp [BMS.eqCost]
 
 
 end BMS
