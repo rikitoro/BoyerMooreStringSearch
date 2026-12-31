@@ -145,10 +145,15 @@ def replacement(source, hole):
 
 
 # 実験用の小さな許可リスト。Lean コードを隔離実行する仕組みではない。
-TACTICS = ("rfl trivial assumption contradiction decide simp simpa simp_all dsimp "
-           "unfold rw exact apply intro intros constructor left right cases rcases "
-           "obtain have subst change grind omega").split()
-
+TACTICS = (
+    "rfl trivial assumption contradiction decide "
+    "simp simpa simp_all dsimp "
+    "unfold rw exact apply intro intros "
+    "constructor left right cases rcases "
+    "obtain have subst change grind omega "
+    "induction rename_i split by_cases by_contra "
+    "revert generalize specialize"
+).split()
 
 def permitted(t):
     return (0 < len(t) <= 300 and t.split(" ")[0] in TACTICS

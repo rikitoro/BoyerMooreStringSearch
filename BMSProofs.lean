@@ -105,4 +105,17 @@ theorem naive_tooLong (T P : Array Char) (h : T.size < P.size) :
   simp [Nat.sub_eq_zero_of_le h, naiveAux]
 
 
+open Cslib.Algorithms.Lean in
+private theorem matchLeftAux_time_le
+  (T P : Array Char) (s : Nat)
+  (fits : s + P.size ≤ T.size)
+  (j rem : Nat) (len : j + rem = P.size) :
+  (matchLeftAux T P s fits j rem len).time ≤ rem := by
+  induction rem generalizing j
+  simp [matchLeftAux]
+  simp only [matchLeftAux, TimeM.time_bind, eqCost_time]
+  split
+  grind
+  simp
+
 end BMS
