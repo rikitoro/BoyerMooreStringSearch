@@ -48,4 +48,9 @@ theorem naive_tooLong (T P : Array Char) (h : T.size < P.size) :
   naiveSearch T P = pure none := by
   sorry
 
+/-- 位置 s での文字比較回数はパターン長以下 -/
+theorem matchLeft_time_le (T P : Array Char) (s : Nat) :
+  (matchLeft T P s).time ≤ P.size := by
+  sorry
+
 end BMS

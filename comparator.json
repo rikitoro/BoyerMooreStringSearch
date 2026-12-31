@@ -10,7 +10,8 @@
     "BMS.matchLeft_correct",
     "BMS.naive_correct",
     "BMS.naive_empty",
-    "BMS.naive_tooLong"
+    "BMS.naive_tooLong",
+    "BMS.matchLeft_time_le"
   ],
   "permitted_axioms": [
     "propext",

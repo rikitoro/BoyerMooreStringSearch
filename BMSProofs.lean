@@ -118,4 +118,13 @@ private theorem matchLeftAux_time_le
   grind
   simp
 
+/-- 位置 s での文字比較回数はパターン長以下 -/
+theorem matchLeft_time_le (T P : Array Char) (s : Nat) :
+  (matchLeft T P s).time ≤ P.size := by
+  unfold matchLeft
+  split
+  apply matchLeftAux_time_le
+  exact Nat.zero_le P.size
+
+
 end BMS
