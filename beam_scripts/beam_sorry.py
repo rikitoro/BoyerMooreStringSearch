@@ -40,8 +40,8 @@ def options():
         p.error("--list は生成・保存と併用できません")
     if a.write and not (a.live or a.replay):
         p.error("--write には --live または --replay が必要です")
-    if not 1 <= a.max_calls <= 12 or any(x is not None and x < 1 for x in (a.line, a.sorry)):
-        p.error("番号は1以上、--max-calls は1〜12で指定してください")
+    if not 1 <= a.max_calls <= 100 or any(x is not None and x < 1 for x in (a.line, a.sorry)):
+        p.error("番号は1以上、--max-calls は1〜100で指定してください")
     if not (Path("lakefile.lean").exists() or Path("lakefile.toml").exists()):
         p.error("lakefile のあるプロジェクト直下で実行してください")
     if a.file.is_symlink() or not a.file.is_file() or a.file.suffix != ".lean":

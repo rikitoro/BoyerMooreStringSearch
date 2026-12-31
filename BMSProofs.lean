@@ -17,37 +17,92 @@ theorem eqCost_time (a b : Char) :
 theorem SearchSpec.unique {T P : Array Char} {r₁ r₂ : Option Nat}
   (h₁ : SearchSpec T P r₁) (h₂ : SearchSpec T P r₂) :
   r₁ = r₂ := by
-  sorry
+  cases r₁
+  cases r₂
+  rfl
+  grind [SearchSpec]
+  cases r₂
+  grind [SearchSpec]
+  grind [SearchSpec, SearchInv]
 
 /-- 位置 0 より前で一致しない(位置がない) -/
 theorem SearchInv.zero (T P : Array Char) : SearchInv T P 0 := by
-  sorry
+  simp [SearchInv]
 
 /-- 位置 s で失敗したら s + 1 より前に一致はない -/
 theorem SearchInv.step {T P : Array Char} {s : Nat}
   (inv : SearchInv T P s) (miss : ¬ MatchesAt T P s) :
   SearchInv T P (s + 1) := by
-  sorry
+  intro k hk
+  intro h
+  rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hk) with hk | rfl
+  exact (inv k hk h)
+  exact (miss h)
 
 /-- 1か所の照合が成功することと、その位置での完全一致は同値 -/
 theorem matchLeft_correct (T P : Array Char) (s : Nat) :
   (matchLeft T P s).ret = true ↔ MatchesAt T P s := by
-  sorry
+  unfold matchLeft MatchesAt
+  cases le_or_gt (s + P.size) T.size
+  simp_all
+  rw [matchLeftAux.eq_def]
+  cases Nat.eq_zero_or_pos P.size
+  simp_all
+  subst P
+  rfl
+  rw [← matchLeftAux.eq_def]
+  rw [matchLeftAux.eq_def]
+  rw [← matchLeftAux.eq_def]
+  rw [matchLeftAux.eq_def]
+  rw [← matchLeftAux.eq_def]
+  rw [matchLeftAux.eq_def]
+  cases P
+  rw [← matchLeftAux.eq_def]
+  rw [matchLeftAux.eq_def]
+  cases List.eq_nil_or_concat (Array.toList (T.extract s s))
+  rw [← matchLeftAux.eq_def]
+  have haux := @matchLeftAux.eq_def
+  obtain aux : ∀ (P : Array Char) (fits : s + P.size ≤ T.size) (r j : ℕ) (len : j + r = P.size), (matchLeftAux T P s fits j r len).ret = true ↔ ∀ (k : ℕ) (hk : k < P.size), j ≤ k → T[s + k]? = some P[k]
+  intro P fits r
+  apply Nat.rec (motive := fun r => ∀ (j : ℕ) (len : j + r = P.size), (matchLeftAux T P s fits j r len).ret = true ↔ ∀ (k : ℕ) (hk : k < P.size), j ≤ k → T[s + k]? = some P[k])
+  intro j len
+  rw [haux]
+  constructor
+  grind
+  exact fun _ => rfl
+  intro n ih j len
+  rw [haux]
+  simp [eqCost]
+  grind [Array.getElem?_eq_getElem]
+  grind
+  simp_all [Array.extract_empty_of_stop_le_start, List.concat_eq_append]
+  simp_all [Nat.not_le]
+  simp_all [not_le_of_gt]
 
 /-- 素朴探索は最左の一致位置を返し、一致位置がなければ none を返す -/
 theorem naive_correct (T P : Array Char) :
   SearchSpec T P (naiveSearch T P).ret := by
-  sorry
+  unfold naiveSearch
+  obtain aux : ∀ (r s : Nat), SearchInv T P s → T.size + 1 ≤ s + r + P.size → SearchSpec T P (naiveAux T P s r).ret
+  apply Nat.rec (motive := fun r => ∀ s : Nat, SearchInv T P s → T.size + 1 ≤ s + r + P.size → SearchSpec T P (naiveAux T P s r).ret)
+  intro s inv h
+  grind [naiveAux, SearchSpec, SearchInv, MatchesAt]
+  intro n ih s inv h
+  rw [naiveAux]
+  simp [matchLeft_correct]
+  grind [matchLeft_correct, SearchSpec, SearchInv.step]
+  grind [SearchInv.zero]
 
 /-- 空のパターンは位置 0 で直ちに成功する。比較回数は 0 (pure) -/
 theorem naive_empty (T : Array Char) :
   naiveSearch T #[] = pure (some 0) := by
-  sorry
+  rfl
 
 /-- パターンが本文よりも長い場合は一致せず、比較回数は 0 -/
 theorem naive_tooLong (T P : Array Char) (h : T.size < P.size) :
   naiveSearch T P = pure none := by
-  sorry
+  simp [naiveSearch, h]
+  simp [Nat.sub_eq_zero_of_le h, naiveAux]
 
 
 end BMS
