@@ -139,5 +139,9 @@ private theorem naiveAux_time_le
   exact h.trans (Nat.le_add_left _ _)
   grind
 
+/-- 素朴探索の文字比較回数は候補数とパターン長の積以下 -/
+theorem naive_time_le (T P : Array Char) :
+  (naiveSearch T P).time ≤ (T.size + 1 - P.size) * P.size := by
+  simpa [naiveSearch] using naiveAux_time_le T P 0 (T.size + 1 - P.size)
 
 end BMS
