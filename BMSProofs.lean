@@ -126,5 +126,18 @@ theorem matchLeft_time_le (T P : Array Char) (s : Nat) :
   apply matchLeftAux_time_le
   exact Nat.zero_le P.size
 
+open Cslib.Algorithms.Lean in
+/-- 位置 s から最大 fuel この候補を調べるときの文字比較回数の上界 -/
+private theorem naiveAux_time_le
+  (T P : Array Char) (s fuel : Nat) :
+  (naiveAux T P s fuel).time ≤ fuel * P.size := by
+  induction fuel generalizing s
+  simp [naiveAux]
+  simp [naiveAux, Nat.succ_mul]
+  have h := matchLeft_time_le T P s
+  split
+  exact h.trans (Nat.le_add_left _ _)
+  grind
+
 
 end BMS
