@@ -35,3 +35,9 @@ private def runNaive (t p : String) : Option Nat × Nat :=
 #guard runNaive "" "" == (some 0, 0)
 #guard runNaive "" "A" == (none, 0)
 #guard runNaive "あ🍵仙台🍵仙台" "🍵仙台" == (some 1, 4)
+
+
+-- Step 4
+#eval observe <| matchRight #['A', 'A', 'B'] #['A', 'B'] 0 (by decide) -- (.mismatch 1 'A', 1)
+#eval observe <| matchRight #['A', 'A', 'B'] #['A', 'B'] 1 (by decide) -- (.matched, 2)
+#eval observe <| matchRight #['A', 'A', 'B'] #[] 0 (by decide) -- (.matched, 0)
