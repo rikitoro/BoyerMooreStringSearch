@@ -65,4 +65,15 @@ theorem matchRight_correct
   MatchesAt T P s := by
   sorry
 
+/-- 右からの照合で返した不一致位置と、その右側の一致 -/
+theorem matchRight_mismatch
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
+  {j : Nat} {c : Char}
+  (h : (matchRight T P s fits).ret = .mismatch j c) :
+  j < P.size ∧
+  T[s + j]? = some c ∧
+  P[j]? ≠ some c ∧
+  ∀ k, j < k → k < P.size → T[s + k]? = P[k]? := by
+  sorry
+
 end BMS

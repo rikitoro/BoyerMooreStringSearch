@@ -169,4 +169,33 @@ theorem matchRight_correct
   MatchesAt T P s := by
   simp [matchRight, matchRightAux_matched_iff, MatchesAt, fits]
 
+open Cslib.Algorithms.Lean in
+/-- 先頭 rem 文字の照合で返した不一致位置とその右側の一致 -/
+private theorem matchRightAux_mismatch
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
+  (rem : Nat) (hrem : rem ≤ P.size)
+  {j : Nat} {c : Char}
+  (h : (matchRightAux T P s fits rem hrem).ret = .mismatch j c) :
+  j < rem ∧
+  T[s + j]? = some c ∧
+  P[j]? ≠ some c ∧
+  ∀ k, j < k → k < rem → T[s + k]? = P[k]? := by
+  induction rem
+  simp [matchRightAux] at h
+  simp [matchRightAux, TimeM.ret_bind, eqCost_ret] at h
+  split at h
+  grind [Array.getElem?_eq_getElem]
+  grind [Array.getElem?_eq_getElem, TimeM.ret_pure]
+
+/-- 右からの照合で返した不一致位置と、その右側の一致 -/
+theorem matchRight_mismatch
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
+  {j : Nat} {c : Char}
+  (h : (matchRight T P s fits).ret = .mismatch j c) :
+  j < P.size ∧
+  T[s + j]? = some c ∧
+  P[j]? ≠ some c ∧
+  ∀ k, j < k → k < P.size → T[s + k]? = P[k]? := by
+  grind [matchRight, matchRightAux_mismatch]
+
 end BMS
