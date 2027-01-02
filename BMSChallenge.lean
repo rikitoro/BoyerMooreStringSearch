@@ -85,10 +85,16 @@ theorem matchRight_time_eq
   sorry
 
 /-- 右からの照合の文字比較回数はパターン長以下 -/
-theorem matchRitght_time_le
+theorem matchRight_time_le
   (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
   (matchRight T P s fits).time ≤ P.size := by
   sorry
 
+/-- 不一致文字規則は少なくとも 1、最大で j + 1 だけ進む -/
+theorem badCharShift_bounds
+  (tab : BadCharTable) (j : Nat) (c : Char) :
+  1 ≤ badCharShift tab j c ∧
+  badCharShift tab j c ≤ j + 1 := by
+  sorry
 
 end BMS

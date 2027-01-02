@@ -16,7 +16,8 @@
     "BMS.matchRight_correct",
     "BMS.matchRight_mismatch",
     "BMS.matchRight_time_eq",
-    "BMS.matchRight_time_le"
+    "BMS.matchRight_time_le",
+    "BMS.badCharShift_bounds"
   ],
   "permitted_axioms": [
     "propext",

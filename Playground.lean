@@ -41,3 +41,22 @@ private def runNaive (t p : String) : Option Nat × Nat :=
 #eval observe <| matchRight #['A', 'A', 'B'] #['A', 'B'] 0 (by decide) -- (.mismatch 1 'A', 1)
 #eval observe <| matchRight #['A', 'A', 'B'] #['A', 'B'] 1 (by decide) -- (.matched, 2)
 #eval observe <| matchRight #['A', 'A', 'B'] #[] 0 (by decide) -- (.matched, 0)
+
+
+-- Step 4-5
+private def exTable :=
+  buildBadChar "EXAMPLE".toList.toArray
+
+-- 最右出現位置 + 1
+#guard exTable.getD 'E' 0 == 7
+#guard exTable.getD 'X' 0 == 2
+#guard exTable.getD 'I' 0 == 0
+
+-- 不一致文字規則
+#guard badCharShift exTable 2 'I' == 3
+#guard badCharShift exTable 6 'M' == 3
+#guard badCharShift exTable 2 'E' == 1
+#guard badCharShift exTable 0 'Z' == 1
+
+-- 空パターン
+#guard (buildBadChar #[]).getD 'A' 0 == 0
