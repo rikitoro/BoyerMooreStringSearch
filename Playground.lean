@@ -68,7 +68,7 @@ private def runBadChar (t p : String) : Option Nat × Nat :=
 
 #eval runBadChar "Here IS A SIMPLE EXAMPLE" "EXAMPLE"
 
-#guard runBadChar "Here IS A SIMPLE EXAMPLE" "EXAMPLE" == (some 17, 15)
+#guard runBadChar "HERE IS A SIMPLE EXAMPLE" "EXAMPLE" == (some 17, 15)
 #guard runBadChar "XXABC" "ABC" == (some 2, 4)
 #guard runBadChar "AAAAA" "AAA" == (some 0, 3)
 

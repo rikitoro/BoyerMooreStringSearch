@@ -23,7 +23,8 @@
     "BMS.badCharShift_safe",
     "BMS.SearchInv.badCharStep",
     "BMS.badChar_correct",
-    "BMS.badChar_eq_naive"
+    "BMS.badChar_eq_naive",
+    "BMS.badChar_time_le"
   ],
   "permitted_axioms": [
     "propext",

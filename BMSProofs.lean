@@ -317,4 +317,24 @@ theorem badChar_eq_naive (T P : Array Char) :
   (badCharSearch T P).ret = (naiveSearch T P).ret := by
   exact SearchSpec.unique (badChar_correct T P) (naive_correct T P)
 
+
+open Cslib.Algorithms.Lean in
+/-- 最大 fuel 回の照合での文字比較回数は fuel × パターン長以下 -/
+private theorem badCharAux_time_le
+  (T P : Array Char) (tab : BadCharTable) (s fuel : Nat) :
+  (badCharAux T P tab s fuel).time ≤ fuel * P.size := by
+  induction fuel generalizing s
+  simp [badCharAux]
+  rw [badCharAux, Nat.succ_mul]
+  split
+  simp only [TimeM.time_bind]
+  grind [matchRight_time_le, TimeM.time_pure]
+  simp [TimeM.time_pure]
+
+/-- 簡略版 BM の文字比較回数は候補数とパターン長の積以下 -/
+theorem badChar_time_le (T P : Array Char) :
+  (badCharSearch T P).time ≤ (T.size + 1 - P.size) * P.size := by
+  grind [badCharSearch, badCharAux_time_le, Cslib.Algorithms.Lean.TimeM.time_pure]
+
+
 end BMS

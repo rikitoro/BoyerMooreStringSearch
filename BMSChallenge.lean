@@ -142,5 +142,9 @@ theorem badChar_eq_naive (T P : Array Char) :
   (badCharSearch T P).ret = (naiveSearch T P).ret := by
   sorry
 
+/-- 簡略版 BM の文字比較回数は候補数とパターン長の積以下 -/
+theorem badChar_time_le (T P : Array Char) :
+  (badCharSearch T P).time ≤ (T.size + 1 - P.size) * P.size := by
+  sorry
 
 end BMS
