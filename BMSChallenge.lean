@@ -76,4 +76,19 @@ theorem matchRight_mismatch
   ∀ k, j < k → k < P.size → T[s + k]? = P[k]? := by
   sorry
 
+
+/-- 右からの照合結果ごとの正確な文字比較回数 -/
+theorem matchRight_time_eq
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
+  (matchRight T P s fits).time =
+    P.size - (matchRight T P s fits).ret.unchecked := by
+  sorry
+
+/-- 右からの照合の文字比較回数はパターン長以下 -/
+theorem matchRitght_time_le
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
+  (matchRight T P s fits).time ≤ P.size := by
+  sorry
+
+
 end BMS

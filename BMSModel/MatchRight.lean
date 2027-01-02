@@ -32,4 +32,9 @@ def matchRight (T P : Array Char) (s : Nat)
   TimeM Nat RightResult :=
   matchRightAux T P s fits P.size (by omega)
 
+/--右からの照合で比較せずに残った先頭部分の文字数 -/
+def RightResult.unchecked : RightResult → Nat
+  | .matched => 0
+  | .mismatch j _ => j
+
 end BMS

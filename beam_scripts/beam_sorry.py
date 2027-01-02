@@ -7,6 +7,7 @@
   echo 'simp [eqCost]' | python3 beam_sorry.py BMSProofs.lean --sorry 1 --replay
 
 別端末で lean-beam serve を起動する。--live 以外は API 不使用。
+開始時にエラーまたは保存不可なら、Beam で対象ファイルを一度だけ再読込する。
 --write がなければ、対象の Lean ファイルは変更しない。
 """
 import argparse
@@ -84,10 +85,44 @@ def location(item):
     return start["line"], start["character"]
 
 
-def inspect_file(call):
+def sync_failure(s):
+    """警告の件数によらず、エラーと保存を妨げた診断を省略せずに表示する。"""
+    diag, ready = s["diagnostics"], s["readiness"]
+    count = diag["counts"]["error"]
+    reason = ready.get("reason") or "不明"
+    lines = [f"Lean エラー {count} 件  /  Beam save_ready={ready['save_ready']} ({reason})"]
+    items = [d for d in diag["items"] if d.get("severity") == "error" or d.get("save_blocking")]
+    items.sort(key=lambda d: d.get("severity") != "error")
+    path = s.get("path") or "対象ファイル"
+    for d in items:
+        pos = (d.get("range") or {}).get("start") or {}
+        loc = path
+        if isinstance(pos.get("line"), int):
+            loc += f":{pos['line'] + 1}"
+            if isinstance(pos.get("character"), int):
+                loc += f":{pos['character'] + 1}"
+        lines.append(f"{loc}: {d.get('severity', 'diagnostic')}: {d.get('message', '')}")
+    if not items:
+        for msg in ready.get("blocking_messages") or []:
+            lines.append(str(msg.get("message", msg) if isinstance(msg, dict) else msg))
+        lines.append("lake env lean で対象ファイルを確認し、必要に応じて Beam を再起動してください。")
+    return "\n".join(lines)
+
+
+def inspect_file(call, *, refresh_if_blocked=False):
     s = call("sync", "--diagnostics", "all")
     if s["diagnostics"]["counts"]["error"] or not s["readiness"]["save_ready"]:
-        raise RuntimeError(f"対象の Lean エラーを先に解消してください。\n{str(s['diagnostics']['items'])[:1600]}")
+        if not refresh_if_blocked:
+            raise RuntimeError(sync_failure(s))
+        # import 先をビルドし直しても、開いたままの文書には古い定義が残ることがある。
+        print("Beam の診断を更新するため、対象ファイルを再読み込みします。", file=sys.stderr)
+        try:
+            fresh = call("refresh", "--diagnostics", "all")
+        except (OSError, RuntimeError, subprocess.SubprocessError, ValueError, KeyError) as exc:
+            raise RuntimeError(f"Beam の再読み込みに失敗しました。{exc}\n{sync_failure(s)}") from exc
+        s = fresh
+        if s["diagnostics"]["counts"]["error"] or not s["readiness"]["save_ready"]:
+            raise RuntimeError(sync_failure(s))
     v = s["version"]
     todo = call("todo", v)
     if todo["version"] != v:
@@ -298,7 +333,7 @@ def main():
     def call(cmd, *args):
         return beam_call(beam, a.file, cmd, *args)
 
-    v, holes = inspect_file(call)
+    v, holes = inspect_file(call, refresh_if_blocked=True)
     hole = select_hole(a, holes)
     if hole is None:
         return

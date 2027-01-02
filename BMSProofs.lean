@@ -198,4 +198,31 @@ theorem matchRight_mismatch
   ∀ k, j < k → k < P.size → T[s + k]? = P[k]? := by
   grind [matchRight, matchRightAux_mismatch]
 
+open Cslib.Algorithms.Lean in
+/-- 比較した文字数と、左に残した未比較の文字数の和は rem に等しい -/
+private theorem matchRightAux_time_add
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
+  (rem : Nat) (hrem : rem ≤ P.size) :
+  let r := matchRightAux T P s fits rem hrem
+  r.time + r.ret.unchecked = rem := by
+  induction rem
+  rfl
+  simp only [matchRightAux, TimeM.time_bind, TimeM.ret_bind, eqCost_time]
+  split
+  grind
+  simp [RightResult.unchecked, Nat.add_comm]
+
+/-- 右からの照合結果ごとの正確な文字比較回数 -/
+theorem matchRight_time_eq
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
+  (matchRight T P s fits).time =
+    P.size - (matchRight T P s fits).ret.unchecked := by
+  grind [matchRight, matchRightAux_time_add]
+
+/-- 右からの照合の文字比較回数はパターン長以下 -/
+theorem matchRitght_time_le
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
+  (matchRight T P s fits).time ≤ P.size := by
+  grind [matchRight_time_eq]
+
 end BMS
