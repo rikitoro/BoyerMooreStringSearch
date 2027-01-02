@@ -58,6 +58,11 @@ theorem naive_time_le (T P : Array Char) :
   (naiveSearch T P).time ≤ (T.size + 1 - P.size) * P.size := by
   sorry
 
-
+/-- 位置 s で右からの照合が成功することと、完全一致は同値 -/
+theorem matchRight_correct
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
+  (matchRight T P s fits).ret = .matched ↔
+  MatchesAt T P s := by
+  sorry
 
 end BMS
