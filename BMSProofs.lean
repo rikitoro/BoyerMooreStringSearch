@@ -147,7 +147,7 @@ theorem naive_time_le (T P : Array Char) :
 
 open Cslib.Algorithms.Lean in
 /-- 右から照合して成功することと先頭 rem 文字の一致は同値 -/
-private theorem matchRithAux_matched_iff
+private theorem matchRightAux_matched_iff
   (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
   (rem : Nat) (hrem : rem ≤ P.size) :
   (matchRightAux T P s fits rem hrem).ret = .matched ↔
@@ -167,15 +167,6 @@ theorem matchRight_correct
   (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size) :
   (matchRight T P s fits).ret = .matched ↔
   MatchesAt T P s := by
-  unfold matchRight MatchesAt
-  simp only [fits, true_and]
-  apply Nat.rec (motive := fun n => ∀ hn : n ≤ P.size, (matchRightAux T P s fits n hn).ret = RightResult.matched ↔ ∀ j < n, T[s + j]? = P[j]?)
-  simp [matchRightAux]
-  intro n ih hn
-  rw [matchRightAux, Nat.forall_lt_succ_right]
-  simp [eqCost, ih, Array.getElem?_eq_getElem, hn, Nat.lt_of_succ_le hn]
-  split
-  simp [ih, Array.getElem?_eq_getElem (lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_succ_le hn) s) fits), *]
-  simp [Array.getElem?_eq_getElem (lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_succ_le hn) s) fits), *]
+  simp [matchRight, matchRightAux_matched_iff, MatchesAt, fits]
 
 end BMS
