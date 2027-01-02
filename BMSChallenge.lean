@@ -112,5 +112,25 @@ theorem buildBadChar_eq_zero_iff (P : Array Char) (c : Char) :
   sorry
 
 
+/-- 位置 s で不一致なら、s から次の候補の直前まで一致しない -/
+theorem badCharShift_safe
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
+  {j : Nat} {c : Char}
+  (h : (matchRight T P s fits).ret = .mismatch j c)
+  {k : Nat} (hsk : s ≤ k)
+  (hk : k < s + badCharShift (buildBadChar P) j c) :
+  ¬ MatchesAt T P k := by
+  sorry
+
+/-- 不一致文字規則による移動後も探索の不変条件が成立する -/
+theorem SearchInv.badCharStep
+  {T P : Array Char} {s : Nat} (inv : SearchInv T P s)
+  (fits : s + P.size ≤ T.size)
+  {j : Nat} {c : Char}
+  (h : (matchRight T P s fits).ret = .mismatch j c) :
+  SearchInv T P (s + badCharShift (buildBadChar P) j c) := by
+  sorry
+
+
 
 end BMS

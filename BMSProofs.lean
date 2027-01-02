@@ -258,4 +258,39 @@ theorem buildBadChar_eq_zero_iff (P : Array Char) (c : Char) :
   ∀ i, i < P.size → P[i]? ≠ some c := by
   grind [buildBadChar_correct]
 
+/-- 移動量未満の d だけずらしても、不一致文字 c と重なる位置は一致しない -/
+private theorem badCharShift_excludes
+  (P : Array Char) (j : Nat) (c : Char)
+  (hj : j < P.size) (hp : P[j]? ≠ some c)
+  (d : Nat) (hd : d < badCharShift (buildBadChar P) j c) :
+  d ≤ j ∧ P[j - d]? ≠ some c := by
+  grind [badCharShift, buildBadChar_correct]
+
+
+/-- 位置 s で不一致なら、s から次の候補の直前まで一致しない -/
+theorem badCharShift_safe
+  (T P : Array Char) (s : Nat) (fits : s + P.size ≤ T.size)
+  {j : Nat} {c : Char}
+  (h : (matchRight T P s fits).ret = .mismatch j c)
+  {k : Nat} (hsk : s ≤ k)
+  (hk : k < s + badCharShift (buildBadChar P) j c) :
+  ¬ MatchesAt T P k := by
+  obtain ⟨hj, ht, hp, _⟩ := matchRight_mismatch T P s fits h
+  obtain hd : k - s < badCharShift (buildBadChar P) j c
+  omega
+  obtain ⟨hdj, hne⟩ := badCharShift_excludes P j c hj hp (k - s) (Nat.sub_lt_left_of_lt_add hsk hk)
+  grind [MatchesAt]
+
+/-- 不一致文字規則による移動後も探索の不変条件が成立する -/
+theorem SearchInv.badCharStep
+  {T P : Array Char} {s : Nat} (inv : SearchInv T P s)
+  (fits : s + P.size ≤ T.size)
+  {j : Nat} {c : Char}
+  (h : (matchRight T P s fits).ret = .mismatch j c) :
+  SearchInv T P (s + badCharShift (buildBadChar P) j c) := by
+  exact fun k hk => (Nat.lt_or_ge k s).elim (inv k) (fun hsk => badCharShift_safe T P s fits h hsk hk)
+
+
+
+
 end BMS
