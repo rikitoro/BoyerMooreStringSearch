@@ -131,6 +131,16 @@ theorem SearchInv.badCharStep
   SearchInv T P (s + badCharShift (buildBadChar P) j c) := by
   sorry
 
+open Cslib.Algorithms.Lean in
+/-- 簡略版 BM は最左の一致位置を返し、一致しないときは none を返す -/
+theorem badChar_correct (T P : Array Char) :
+  SearchSpec T P (badCharSearch T P).ret := by
+  sorry
+
+/-- 簡略版 BM と素朴探索の返す位置は等しい -/
+theorem badChar_eq_naive (T P : Array Char) :
+  (badCharSearch T P).ret = (naiveSearch T P).ret := by
+  sorry
 
 
 end BMS

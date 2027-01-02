@@ -290,7 +290,31 @@ theorem SearchInv.badCharStep
   SearchInv T P (s + badCharShift (buildBadChar P) j c) := by
   exact fun k hk => (Nat.lt_or_ge k s).elim (inv k) (fun hsk => badCharShift_safe T P s fits h hsk hk)
 
+open Cslib.Algorithms.Lean in
+/-- 位置 s より前に一致がなく、残りの候補を調べるだけの fuel があれば
+    不一致文字規則による探索は仕様を満たす -/
+private theorem badCharAux_correct
+  (T P : Array Char) (s fuel : Nat) (inv : SearchInv T P s)
+  (enough : T.size + 1 ≤ s + fuel + P.size) :
+  SearchSpec T P
+    (badCharAux T P (buildBadChar P) s fuel).ret := by
+  induction fuel generalizing s
+  grind [badCharAux, SearchSpec, SearchInv, MatchesAt]
+  rw [badCharAux]
+  split
+  simp only [TimeM.ret_bind]
+  grind [TimeM.ret_pure, SearchSpec, matchRight_correct, SearchInv.badCharStep, badCharShift_bounds]
+  grind [TimeM.ret_pure, SearchSpec, SearchInv, MatchesAt]
 
+open Cslib.Algorithms.Lean in
+/-- 簡略版 BM は最左の一致位置を返し、一致しないときは none を返す -/
+theorem badChar_correct (T P : Array Char) :
+  SearchSpec T P (badCharSearch T P).ret := by
+  grind [badCharSearch, badCharAux_correct, SearchInv.zero, TimeM.ret_pure, SearchSpec, MatchesAt]
 
+/-- 簡略版 BM と素朴探索の返す位置は等しい -/
+theorem badChar_eq_naive (T P : Array Char) :
+  (badCharSearch T P).ret = (naiveSearch T P).ret := by
+  exact SearchSpec.unique (badChar_correct T P) (naive_correct T P)
 
 end BMS

@@ -21,7 +21,9 @@
     "BMS.buildBadChar_correct",
     "BMS.buildBadChar_eq_zero_iff",
     "BMS.badCharShift_safe",
-    "BMS.SearchInv.badCharStep"
+    "BMS.SearchInv.badCharStep",
+    "BMS.badChar_correct",
+    "BMS.badChar_eq_naive"
   ],
   "permitted_axioms": [
     "propext",
