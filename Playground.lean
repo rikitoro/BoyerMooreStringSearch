@@ -60,3 +60,23 @@ private def exTable :=
 
 -- 空パターン
 #guard (buildBadChar #[]).getD 'A' 0 == 0
+
+
+-- Step 4-8
+private def runBadChar (t p : String) : Option Nat × Nat :=
+  observe <| badCharSearch t.toList.toArray p.toList.toArray
+
+#eval runBadChar "Here IS A SIMPLE EXAMPLE" "EXAMPLE"
+
+#guard runBadChar "Here IS A SIMPLE EXAMPLE" "EXAMPLE" == (some 17, 15)
+#guard runBadChar "XXABC" "ABC" == (some 2, 4)
+#guard runBadChar "AAAAA" "AAA" == (some 0, 3)
+
+#guard runBadChar "AAAAAAAAAAAAAAAAAAAA" "BAAAA" == (none, 80)
+#guard runBadChar "AAAAAAAAAAAAAAAAAAAA" "AAAAB" == (none, 16)
+
+#guard runBadChar "ABC" "" == (some 0, 0)
+#guard runBadChar "" "" == (some 0, 0)
+#guard runBadChar "AB" "ABC" == (none, 0)
+
+#guard runBadChar "あ🍵仙台🍵仙台" "🍵仙台" == (some 1, 4)
