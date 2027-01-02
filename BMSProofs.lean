@@ -232,6 +232,30 @@ theorem badCharShift_bounds
   badCharShift tab j c ≤ j + 1 := by
   grind [badCharShift]
 
+/-- 先頭 n 文字について、表の値は最右出現位置 + 1 (不在なら 0) -/
+private theorem buildBadCharAux_correct
+  (P : Array Char) (c : Char) (n : Nat) (hn : n ≤ P.size) :
+  let r := (buildBadCharAux P n hn).getD c 0
+  (∀ i, i < n → P[i]? = some c → i < r) ∧
+  r ≤ n ∧
+  (0 < r → P[r - 1]? = some c) := by
+  induction n
+  simp [buildBadCharAux]
+  simp [buildBadCharAux, Std.HashMap.getD_insert]
+  grind [Array.getElem?_eq_getElem]
 
+/-- 表の値はパターン中の最右出現位置 + 1 (不在なら 0) -/
+theorem buildBadChar_correct (P : Array Char) (c : Char) :
+  let r := (buildBadChar P).getD c 0
+  (∀ i, i < P.size → P[i]? = some c → i < r) ∧
+  r ≤ P.size ∧
+  (0 < r → P[r - 1]? = some c) := by
+  apply buildBadCharAux_correct
+
+/-- 表から 0 を得るのは、文字 c が　P に一度も現れないときに限る -/
+theorem buildBadChar_eq_zero_iff (P : Array Char) (c : Char) :
+  (buildBadChar P).getD c 0 = 0 ↔
+  ∀ i, i < P.size → P[i]? ≠ some c := by
+  grind [buildBadChar_correct]
 
 end BMS
